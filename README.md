@@ -18,8 +18,33 @@ Aplicación web interactiva para A.H.D MARCA SPORTS (Asociación Hispanoamerican
 2. **Autenticación** (Supabase → Authentication):
    - Providers → Email: desactivar *Confirm email* (el registro usa un correo interno por cédula).
    - Contraseña mínima: 10 caracteres.
-3. **Correo base.** En `app.js`, cambiar `AUTH_EMAIL_BASE` por un correo real de la Asociación (Gmail u Outlook). Cada afiliado se crea como `usuario+CEDULA@dominio`.
+3. **Correo base.** En `app.js`, cambiar `AUTH_EMAIL_BASE` por un correo real de la Asociación (Gmail u Outlook). Cada afiliado se crea como `usuario+CEDULA@dominio`. Hoy tiene un correo provisional del tutor; ver *Cambiar el correo base*.
 4. **Publicar.** Es un sitio estático: sirve con GitHub Pages, Netlify o Vercel sin compilar.
+
+## Cambiar el correo base
+
+`AUTH_EMAIL_BASE` (al inicio de `app.js`) tiene hoy un correo **provisional** del tutor. Mientras sea así, los correos internos de los afiliados (`base+CEDULA@...`) llegan a ese buzón.
+
+**Si todavía no hay afiliados registrados:** cambiar el valor en `app.js` y publicar. Nada más.
+
+**Si ya hay afiliados registrados:** su usuario en Supabase Auth quedó con la base anterior y, tras el cambio, no podrán ingresar. Migrarlos en Supabase → SQL Editor, reemplazando `viejo`/`nuevo` (parte antes de la `@`) y los dominios:
+
+```sql
+-- Ejemplo: carlosestevangarcesromero@gmail.com  ->  asociacion@gmail.com
+begin;
+update auth.users
+   set email = 'asociacion+' || split_part(split_part(email, '+', 2), '@', 1) || '@gmail.com'
+ where email like 'carlosestevangarcesromero+%@gmail.com';
+update auth.identities
+   set identity_data = jsonb_set(identity_data, '{email}',
+         to_jsonb('asociacion+' || split_part(split_part(identity_data->>'email', '+', 2), '@', 1) || '@gmail.com'))
+ where provider = 'email'
+   and identity_data->>'email' like 'carlosestevangarcesromero+%@gmail.com';
+-- Revisar el número de filas afectadas antes de confirmar:
+commit;
+```
+
+Hacer el cambio en `app.js` y la migración el mismo día, y probar el ingreso con un afiliado de prueba.
 
 ## Administración (aprobaciones)
 

@@ -5,10 +5,21 @@
   const SUPABASE_URL = 'https://eibqivsmhulzfrwrtweu.supabase.co';
   // Clave PÚBLICA (anon). Es seguro que esté en la página: los datos los protege RLS.
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpYnFpdnNtaHVsemZyd3J0d2V1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NjYzMDgsImV4cCI6MjExMTE0MjMwOH0.aNRQNS1kic47LT4xIAWNJMPI-dg6AKnY0Qj2t_8XCJo';
-  // IMPORTANTE: correo REAL que controle la Asociación (Gmail/Outlook admiten el alias "+").
-  // Cada afiliado se crea internamente como  usuario+CEDULA@dominio  (todos llegan a ese buzón).
-  // La seguridad NO depende de este correo: estado/clase los fija la base de datos y la Asociación aprueba cada afiliación.
-  const AUTH_EMAIL_BASE = 'carlosestevangarcesromero@gmail.com'; // provisional: correo del tutor, cambiar por el de la Asociación
+  /* ---------- CORREO BASE (AUTH_EMAIL_BASE) ----------
+   * PROVISIONAL: hoy es el correo del tutor. Cambiarlo por un correo REAL de la Asociación
+   * (Gmail u Outlook, que admiten el alias "+") antes de abrir el registro al público.
+   *
+   * Cómo funciona: cada afiliado se crea en Supabase Auth como  usuario+CEDULA@dominio
+   * (ej.: asociacion+1234567890@gmail.com). Todos esos correos llegan al buzón de este correo.
+   * La seguridad NO depende de este correo: estado/clase los fija la base de datos y la
+   * Asociación aprueba cada afiliación.
+   *
+   * Cómo cambiarlo: reemplazar el valor de abajo y publicar de nuevo. Es lo único que hay que tocar.
+   * OJO con los afiliados YA registrados: su correo interno quedó con la base anterior, así que
+   * después del cambio NO podrán ingresar hasta migrarlos en Supabase (ver README, sección
+   * "Cambiar el correo base"). Si aún no hay afiliados reales, basta con cambiar el valor.
+   */
+  const AUTH_EMAIL_BASE = 'carlosestevangarcesromero@gmail.com'; // PROVISIONAL (tutor) → cambiar por el de la Asociación
 
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) {
