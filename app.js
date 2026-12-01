@@ -8,7 +8,7 @@
   // IMPORTANTE: correo REAL que controle la Asociación (Gmail/Outlook admiten el alias "+").
   // Cada afiliado se crea internamente como  usuario+CEDULA@dominio  (todos llegan a ese buzón).
   // La seguridad NO depende de este correo: estado/clase los fija la base de datos y la Asociación aprueba cada afiliación.
-  const AUTH_EMAIL_BASE = 'CAMBIAR@gmail.com';
+  const AUTH_EMAIL_BASE = 'carlosestevangarcesromero@gmail.com'; // provisional: correo del tutor, cambiar por el de la Asociación
 
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) {
