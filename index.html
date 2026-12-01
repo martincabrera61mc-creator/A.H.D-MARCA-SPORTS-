@@ -292,6 +292,10 @@
                   class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm"
                 />
               </div>
+              <div>
+                <label for="login-pass" class="block text-xs font-bold text-stone-700 mb-1">Contraseña</label>
+                <input id="login-pass" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm" />
+              </div>
               <button
                 type="submit"
                 class="w-full py-3 rounded-xl bg-ahd-warmDark hover:bg-ahd-warmMid text-white font-bold text-sm transition-colors cursor-pointer"
@@ -341,7 +345,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="reg-tipo" class="block text-xs font-bold text-stone-700 mb-1">Tipo de afiliación / perfil</label>
                   <select id="reg-tipo" required class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm bg-white">
@@ -353,14 +357,6 @@
                     <option value="Administrativo / Administrador">Administrativo / Administrador</option>
                     <option value="Árbitro">Árbitro</option>
                     <option value="Periodista Deportivo">Periodista Deportivo</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="reg-clase" class="block text-xs font-bold text-stone-700 mb-1">Clase de asociado (Art. 9)</label>
-                  <select id="reg-clase" required class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm bg-white">
-                    <option value="Adherente">Adherente</option>
-                    <option value="Gestor">Gestor</option>
-                    <option value="Honorario">Honorario</option>
                   </select>
                 </div>
                 <div>
@@ -391,6 +387,22 @@
                 </div>
               </div>
 
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="reg-pass" class="block text-xs font-bold text-stone-700 mb-1">Crea tu contraseña (mín. 10 caracteres)</label>
+                  <input id="reg-pass" type="password" minlength="10" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm" />
+                </div>
+                <div>
+                  <label for="reg-pass2" class="block text-xs font-bold text-stone-700 mb-1">Repite la contraseña</label>
+                  <input id="reg-pass2" type="password" minlength="10" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm" />
+                </div>
+              </div>
+
+              <label class="flex items-start gap-2 text-xs text-stone-700">
+                <input id="reg-consent" type="checkbox" required class="mt-0.5" />
+                <span>Autorizo a A.H.D MARCA SPORTS el tratamiento de mis datos personales (cédula, contacto, fotografía y hoja de vida) para la gestión de mi afiliación, conforme a la Ley 1581 de 2012 y a la <a href="politica-datos.html" target="_blank" rel="noopener" class="underline font-bold text-orange-800">Política de Tratamiento de Datos</a>.</span>
+              </label>
+
               <div id="reg-feedback" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm font-medium"></div>
 
               <button
@@ -408,7 +420,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div>
               <h3 class="text-lg sm:text-xl font-black text-ahd-warmDark">Registros con Datos Personales y Fotografía por Tipo de Afiliación</h3>
-              <p class="text-xs sm:text-sm text-stone-600">Filtra los registros guardados en esta sesión según el tipo de afiliación deportiva.</p>
+              <p class="text-xs sm:text-sm text-stone-600">Afiliados aprobados por la Asociación, filtrados por tipo de afiliación deportiva.</p>
             </div>
             <select id="filter-affiliates-type" class="px-3.5 py-2 rounded-xl border border-orange-200 text-xs sm:text-sm font-bold bg-ahd-cream text-ahd-warmDark">
               <option value="TODOS">Todos los tipos de afiliación</option>
@@ -715,13 +727,13 @@
             Multimedia y Actividad
           </span>
           <h2 class="mt-3 text-2xl sm:text-4xl font-black text-ahd-warmDark tracking-tight">
-            Videos de Capacitación / Eventos y Contador de Sesión
+            Videos de Capacitación y Eventos
           </h2>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
           <div class="lg:col-span-7 rounded-2xl bg-ahd-cream border border-orange-200 p-6">
-            <h3 class="text-lg font-black text-ahd-warmDark mb-4">Subir Video (Previsualización en Sesión)</h3>
+            <h3 class="text-lg font-black text-ahd-warmDark mb-4">Enviar Video (requiere afiliación aprobada)</h3>
             <form id="video-upload-form" class="space-y-3">
               <div>
                 <label for="vid-titulo" class="block text-xs font-bold text-stone-700 mb-1">Título del video</label>
@@ -732,11 +744,11 @@
                 <input id="vid-autor" type="text" required placeholder="Nombre del ponente o afiliado" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 bg-white text-sm" />
               </div>
               <div>
-                <label for="vid-archivo" class="block text-xs font-bold text-stone-700 mb-1">Archivo de video (MP4, WebM, OGG)</label>
-                <input id="vid-archivo" type="file" accept="video/mp4,video/webm,video/ogg" required class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-xs" />
+                <label for="vid-url" class="block text-xs font-bold text-stone-700 mb-1">Enlace de YouTube del video</label>
+                <input id="vid-url" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 bg-white text-sm" />
               </div>
               <button type="submit" class="px-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm cursor-pointer">
-                Publicar en Galería Local
+                Enviar video para aprobación
               </button>
             </form>
             <div id="video-feedback" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-950"></div>
@@ -744,24 +756,11 @@
 
           <div class="lg:col-span-5 rounded-2xl bg-amber-50/80 border border-amber-300 p-6 flex flex-col justify-between">
             <div>
-              <h3 class="text-lg font-black text-ahd-warmDark mb-2">Invitación y Métrica Local</h3>
-              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed mb-4">
+              <h3 class="text-lg font-black text-ahd-warmDark mb-2">Invitación a Capacitaciones</h3>
+              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
                 La A.H.D Marca Sports invita a participar en sus capacitaciones para seguir creciendo y estar al día en torno al deporte. Informes al <strong>+57 3227267413</strong>.
               </p>
-              <div class="grid grid-cols-2 gap-3 mb-4">
-                <div class="p-3 rounded-xl bg-white border border-amber-200">
-                  <div id="session-clicks" class="text-xl font-black text-orange-700">0</div>
-                  <div class="text-[11px] text-stone-600">Clics en botones</div>
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-amber-200">
-                  <div id="session-sim-cop" class="text-xl font-black text-red-700">$0 COP</div>
-                  <div class="text-[11px] text-stone-600">Simulación local ($50/clic)</div>
-                </div>
-              </div>
             </div>
-            <p class="text-[11px] text-stone-600">
-              * Simulación local sin pago real. Los ingresos comerciales en producción requieren redes publicitarias o convenios aprobados.
-            </p>
           </div>
         </div>
 
@@ -773,7 +772,7 @@
   <footer class="bg-ahd-warmDark text-orange-100/80 border-t border-orange-900/60 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <p><strong>A.H.D MARCA SPORTS</strong> — Santiago de Cali, Valle, Colombia • Informes: +57 3227267413 • Carnet: +57 3146584787</p>
-      <p class="text-amber-300">¡Anímate, afíliate y conoce nuestra A.H.D! Te esperamos.</p>
+      <p class="text-amber-300">¡Anímate, afíliate y conoce nuestra A.H.D! Te esperamos. • <a href="politica-datos.html" class="underline">Política de Tratamiento de Datos</a></p>
     </div>
   </footer>
 

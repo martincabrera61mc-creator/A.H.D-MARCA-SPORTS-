@@ -5,17 +5,27 @@
   const SUPABASE_URL = 'https://eibqivsmhulzfrwrtweu.supabase.co';
   // Clave PÚBLICA (anon). Es seguro que esté en la página: los datos los protege RLS.
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpYnFpdnNtaHVsemZyd3J0d2V1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NjYzMDgsImV4cCI6MjExMTE0MjMwOH0.aNRQNS1kic47LT4xIAWNJMPI-dg6AKnY0Qj2t_8XCJo';
-  // IMPORTANTE: cambiar por un correo REAL que controle la Asociación (Gmail/Outlook).
-  // Cada afiliado se crea internamente como  usuario+CEDULA@dominio  (todos llegan a ese buzón).
-  const AUTH_EMAIL_BASE = 'CAMBIAR@gmail.com';
+  /* ---------- CORREO BASE (AUTH_EMAIL_BASE) ----------
+   * PROVISIONAL: hoy es el correo del tutor. Cambiarlo por un correo REAL de la Asociación
+   * (Gmail u Outlook, que admiten el alias "+") antes de abrir el registro al público.
+   *
+   * Cómo funciona: cada afiliado se crea en Supabase Auth como  usuario+CEDULA@dominio
+   * (ej.: asociacion+1234567890@gmail.com). Todos esos correos llegan al buzón de este correo.
+   * La seguridad NO depende de este correo: estado/clase los fija la base de datos y la
+   * Asociación aprueba cada afiliación.
+   *
+   * Cómo cambiarlo: reemplazar el valor de abajo y publicar de nuevo. Es lo único que hay que tocar.
+   * OJO con los afiliados YA registrados: su correo interno quedó con la base anterior, así que
+   * después del cambio NO podrán ingresar hasta migrarlos en Supabase (ver README, sección
+   * "Cambiar el correo base"). Si aún no hay afiliados reales, basta con cambiar el valor.
+   */
+  const AUTH_EMAIL_BASE = 'carlosestevangarcesromero@gmail.com'; // PROVISIONAL (tutor) → cambiar por el de la Asociación
 
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   };
-  const INPUT = 'w-full px-3.5 py-2.5 rounded-xl border border-orange-200 focus:border-orange-600 outline-none text-sm';
-  const LBL = 'block text-xs font-bold text-stone-700 mb-1';
-  let sb = null;
+    let sb = null;
   let me = null; // fila del afiliado con sesión iniciada
 
   /* ================= SONIDO, MENÚ, MAPA, PESTAÑAS ================= */
@@ -76,43 +86,15 @@
     });
   });
 
-  // Contador de sesión (solo en memoria; es una simulación, no genera dinero real)
-  let clicks = 0;
+  // Sonido corto al pulsar cualquier botón
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('button')) return;
-    clicks += 1; tone(560, 0.05);
-    if ($('session-clicks')) $('session-clicks').textContent = String(clicks);
-    if ($('session-sim-cop')) $('session-sim-cop').textContent = '$' + (clicks * 50).toLocaleString('es-CO') + ' COP';
+    if (e.target.closest('button')) tone(560, 0.05);
   });
 
-  /* ================= AJUSTES DE FORMULARIOS (contraseña, autorización, YouTube) ================= */
   function html(tag, cls, inner) { const d = document.createElement(tag); if (cls) d.className = cls; d.innerHTML = inner; return d; }
-
   const loginForm = $('cedula-login-form');
-  if (loginForm) {
-    loginForm.insertBefore(html('div', '', '<label for="login-pass" class="' + LBL + '">Contraseña</label><input id="login-pass" type="password" required autocomplete="current-password" class="' + INPUT + '" />'), loginForm.querySelector('button[type=submit]'));
-  }
   const regForm = $('full-affiliate-form');
-  if (regForm) {
-    const claseWrap = $('reg-clase') && $('reg-clase').parentElement;
-    if (claseWrap) claseWrap.classList.add('hidden'); // la clase la asigna la Asociación (Adherente por defecto)
-    const extra = html('div', 'space-y-3',
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-      '<div><label for="reg-pass" class="' + LBL + '">Crea tu contraseña (mín. 10 caracteres)</label><input id="reg-pass" type="password" minlength="10" required autocomplete="new-password" class="' + INPUT + '" /></div>' +
-      '<div><label for="reg-pass2" class="' + LBL + '">Repite la contraseña</label><input id="reg-pass2" type="password" minlength="10" required autocomplete="new-password" class="' + INPUT + '" /></div></div>' +
-      '<label class="flex items-start gap-2 text-xs text-stone-700"><input id="reg-consent" type="checkbox" required class="mt-0.5" />' +
-      '<span>Autorizo a A.H.D MARCA SPORTS el tratamiento de mis datos personales (cédula, contacto, fotografía y hoja de vida) para la gestión de mi afiliación, conforme a la Ley 1581 de 2012.</span></label>');
-    regForm.insertBefore(extra, $('reg-feedback'));
-  }
   const vidForm = $('video-upload-form');
-  if (vidForm && $('vid-archivo')) {
-    const lab = vidForm.querySelector('label[for="vid-archivo"]');
-    if (lab) lab.textContent = 'Enlace de YouTube del video';
-    const url = html('input', INPUT + ' bg-white', '');
-    url.id = 'vid-url'; url.type = 'url'; url.required = true; url.placeholder = 'https://www.youtube.com/watch?v=...';
-    $('vid-archivo').replaceWith(url);
-    const b = vidForm.querySelector('button[type=submit]'); if (b) b.textContent = 'Enviar video para aprobación';
-  }
 
   /* ================= UTILIDADES ================= */
   function say(el, msg, kind) {
@@ -200,7 +182,7 @@
       let r = await sb.auth.signUp({ email: authEmail(ced), password: pass });
       if (r.error && /registered|exists/i.test(r.error.message)) {
         r = await sb.auth.signInWithPassword({ email: authEmail(ced), password: pass }); // reintento de un registro incompleto
-        if (r.error) throw new Error('Esa cédula ya está registrada. Usa "Ingreso de Afiliados".');
+        if (r.error) throw new Error('No se pudo completar el registro. Si ya tienes cuenta, usa "Ingreso de Afiliados".');
       } else if (r.error) { throw new Error('No se pudo crear la cuenta: ' + r.error.message); }
       if (!r.data.session) throw new Error('La cuenta se creó pero no se inició sesión. Revisa que "Confirm email" esté desactivado en Supabase.');
       const uid = r.data.session.user.id;
@@ -214,17 +196,20 @@
 
       const tipos = await sb.from('tipos_afiliacion').select('id,nombre');
       const sel = $('reg-tipo').value;
-      const tipo = (tipos.data || []).find(function (t) { return t.nombre === sel || t.nombre.indexOf(sel) === 0; });
+      const tipo = (tipos.data || []).find(function (t) { return t.nombre === sel; });
       if (!tipo) throw new Error('No se encontró el tipo de afiliación.');
-      const parts = $('reg-ubicacion').value.split(/\s*[—,\-–]\s*/);
+      // "País — Ciudad": se separa solo en el primer separador (— – , o " - "), para no romper ciudades con guion
+      const ub = $('reg-ubicacion').value.trim();
+      const m = ub.match(/^(.*?)\s*(?:[—–,]|\s-\s)\s*(.+)$/);
+      const parts = m ? [m[1], m[2]] : [ub];
       const ins = await sb.from('afiliados').insert({
         user_id: uid, cedula: ced, nombre_completo: $('reg-nombre').value.trim(), tipo_afiliacion_id: tipo.id,
-        clase_asociado: 'Adherente', telefono: $('reg-telefono').value.trim(), correo: $('reg-correo').value.trim(),
-        pais: (parts[0] || 'Colombia').trim(), ciudad: (parts.slice(1).join(' ') || parts[0] || '').trim(),
+        telefono: $('reg-telefono').value.trim(), correo: $('reg-correo').value.trim(),
+        pais: (parts[0] || 'Colombia').trim(), ciudad: (parts[1] || parts[0] || '').trim(),
         foto_storage_path: fp, foto_nombre_archivo: foto.name, cv_storage_path: cp, cv_nombre_archivo: cv.name,
         acepta_tratamiento_datos: true
       });
-      if (ins.error) throw new Error(ins.error.code === '23505' ? 'Esa cédula ya tiene un registro.' : 'No se pudo guardar el registro: ' + ins.error.message);
+      if (ins.error) throw new Error(ins.error.code === '23505' ? 'No se pudo completar el registro. Si ya tienes cuenta, usa "Ingreso de Afiliados".' : 'No se pudo guardar el registro. Intenta de nuevo.');
 
       tone(820, 0.14);
       say(fb, '¡Registro recibido! Tu afiliación quedó EN REVISIÓN y será aprobada por la Asociación. Ya puedes ingresar con tu cédula y contraseña.');
@@ -242,7 +227,7 @@
     const r = await sb.rpc('directorio_publico');
     if (r.error) { grid.innerHTML = '<p class="text-sm text-stone-600 col-span-full">No se pudo cargar el directorio.</p>'; return; }
     const f = typeSel ? typeSel.value : 'TODOS';
-    const list = (r.data || []).filter(function (a) { return f === 'TODOS' || a.tipo_afiliacion.indexOf(f) === 0; });
+    const list = (r.data || []).filter(function (a) { return f === 'TODOS' || a.tipo_afiliacion === f; });
     if (!list.length) { grid.innerHTML = '<p class="text-sm text-stone-600 col-span-full">Aún no hay afiliados aprobados para este tipo.</p>'; return; }
     const paths = list.map(function (a) { return a.foto_storage_path; }).filter(Boolean);
     const urls = {};
@@ -279,8 +264,8 @@
     if (me.estado !== 'activo') return say(vFb, 'Tu afiliación debe estar aprobada para enviar videos.', 'err');
     const url = $('vid-url').value.trim();
     if (!ytId(url)) return say(vFb, 'Pega un enlace válido de YouTube.', 'err');
-    const r = await sb.from('videos_eventos').insert({ afiliado_id: me.id, titulo: $('vid-titulo').value.trim(), autor_nombre: $('vid-autor').value.trim(), url_externa: url, publicado: false });
-    if (r.error) return say(vFb, 'No se pudo enviar el video: ' + r.error.message, 'err');
+    const r = await sb.from('videos_eventos').insert({ afiliado_id: me.id, titulo: $('vid-titulo').value.trim(), autor_nombre: $('vid-autor').value.trim(), url_externa: url }); // publicado=false lo pone la base de datos
+    if (r.error) return say(vFb, 'No se pudo enviar el video. Intenta de nuevo.', 'err');
     say(vFb, 'Video enviado. Se publicará cuando la Asociación lo apruebe.');
     vidForm.reset();
   });
@@ -290,7 +275,10 @@
     return new Promise(function (res, rej) {
       if (window.supabase) return res();
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+      // Archivo exacto del paquete npm + hash SRI: si el CDN sirve algo distinto, el navegador lo bloquea
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+      s.integrity = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';
+      s.crossOrigin = 'anonymous';
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
